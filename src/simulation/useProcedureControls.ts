@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { getKbcPoint, type RegionSide } from '../anatomy/regions'
 import type { Vec3 } from '../types/face'
+import { useLipAugmentation } from '../lipaugmentation/useLipAugmentation'
+import { NEUTRAL_LIP_PARAMS } from '../lipaugmentation/lipPresets'
 import {
   BROW_DEFAULT_RADIUS,
   DEFAULT_RADIUS,
@@ -39,6 +41,8 @@ export function useProcedureControls(baseVertices: Vec3[]) {
   const [dimpleRadius, setDimpleRadius] = useState(DIMPLE_DEFAULT_RADIUS)
   const [browRadius, setBrowRadius] = useState(BROW_DEFAULT_RADIUS)
   const [hairlineRadius, setHairlineRadius] = useState(HAIRLINE_DEFAULT_RADIUS)
+
+  const lipAugmentation = useLipAugmentation()
 
   const isBuccal = selectedProcedure === 'buccal-fat-removal'
   const isLipLift = selectedProcedure === 'lip-lift'
@@ -80,6 +84,7 @@ export function useProcedureControls(baseVertices: Vec3[]) {
     radius,
     liftPercent,
     lipRadius,
+    lipMorphParams: lipAugmentation.params,
     dimplePositions,
     dimpleDepth,
     dimpleRadius,
@@ -122,6 +127,7 @@ export function useProcedureControls(baseVertices: Vec3[]) {
     setRegionLift,
     params,
     deformedVertices,
+    lipAugmentation,
   }
 }
 

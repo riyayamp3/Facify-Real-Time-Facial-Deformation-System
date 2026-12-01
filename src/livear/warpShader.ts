@@ -5,7 +5,7 @@ import type { DeformationZone } from '../simulation/deformFace'
 // procedures (buccal = 4 zones max, brow lift's merged Lateral+Medial arc
 // and lip-direct both = 10 points max) — a tight fit, not a generous
 // guess; bump both if a future procedure needs more.
-export const MAX_ZONES = 4
+export const MAX_ZONES = 8
 export const MAX_POINTS = 10
 
 /**
