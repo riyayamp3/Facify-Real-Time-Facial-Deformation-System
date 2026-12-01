@@ -1,7 +1,6 @@
 import { BUCCAL_FAT_PAD } from '../anatomy/buccalFatData'
 import { BROW_LIFT_REGIONS } from '../anatomy/browRegions'
 import { HAIRLINE_REGIONS } from '../anatomy/hairlineRegions'
-import { LIP_LIFT_REGIONS } from '../anatomy/lipRegions'
 import { BUCCAL_REGIONS } from '../anatomy/regions'
 import {
   BROW_MAX_RADIUS,
@@ -10,8 +9,6 @@ import {
   DIMPLE_MIN_RADIUS,
   HAIRLINE_MAX_RADIUS,
   HAIRLINE_MIN_RADIUS,
-  LIP_MAX_RADIUS,
-  LIP_MIN_RADIUS,
   MAX_RADIUS,
   MIN_RADIUS,
   SIDES,
@@ -19,6 +16,7 @@ import {
 } from './deformFace'
 import { PROCEDURES } from './procedures'
 import type { ProcedureControls } from './useProcedureControls'
+import { LipAugmentationPanel } from '../lipaugmentation/LipAugmentationPanel'
 
 export type ViewMode = 'original' | 'simulated' | 'difference'
 
@@ -40,8 +38,6 @@ export function ProcedureSidebar({ controls, viewMode, onViewModeChange, showDra
     radius,
     setRadius,
     liftPercent,
-    lipRadius,
-    setLipRadius,
     dimplePositions,
     setDimplePositions,
     dimpleDepth,
@@ -60,6 +56,7 @@ export function ProcedureSidebar({ controls, viewMode, onViewModeChange, showDra
     sideTotal,
     setRegionCc,
     setRegionLift,
+    lipAugmentation,
   } = controls
 
   return (
@@ -163,48 +160,7 @@ export function ProcedureSidebar({ controls, viewMode, onViewModeChange, showDra
         </div>
       )}
 
-      {isLipLift && (
-        <div className="mt-4 flex flex-col gap-4 border-t border-workstation-border px-4 pt-4">
-          <p className="text-[11px] leading-relaxed text-workstation-muted">
-            Three independent techniques — pick a lift amount for each. No clinical mm reference was
-            given, so this is a 0–100% preview, not a calibrated measurement.
-          </p>
-
-          {LIP_LIFT_REGIONS.map((region) => (
-            <div key={region.id} className="flex flex-col gap-1.5">
-              <div className="flex items-baseline justify-between">
-                <span className="text-[11px] tracking-widest text-workstation-muted">{region.label}</span>
-                <span className="text-xs text-workstation-accent">{Math.round(liftPercent[region.id] ?? 0)}%</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={liftPercent[region.id] ?? 0}
-                onChange={(e) => setRegionLift(region.id, Number(e.target.value))}
-                className="accent-workstation-accent"
-              />
-            </div>
-          ))}
-
-          <div className="flex flex-col gap-2">
-            <span className="text-[11px] tracking-[0.15em] text-workstation-muted">AREA</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(((lipRadius - LIP_MIN_RADIUS) / (LIP_MAX_RADIUS - LIP_MIN_RADIUS)) * 100)}
-              onChange={(e) =>
-                setLipRadius(LIP_MIN_RADIUS + (Number(e.target.value) / 100) * (LIP_MAX_RADIUS - LIP_MIN_RADIUS))
-              }
-              className="accent-workstation-accent"
-            />
-            {showDragHints && (
-              <span className="text-xs text-workstation-muted">Drag a marker on the lip, or use the sliders.</span>
-            )}
-          </div>
-        </div>
-      )}
+      {isLipLift && <LipAugmentationPanel controls={lipAugmentation} />}
 
       {isDimple && (
         <div className="mt-4 flex flex-col gap-4 border-t border-workstation-border px-4 pt-4">

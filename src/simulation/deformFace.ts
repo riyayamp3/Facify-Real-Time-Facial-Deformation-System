@@ -2,6 +2,9 @@ import { BROW_LIFT_REGIONS } from '../anatomy/browRegions'
 import { HAIRLINE_REGIONS } from '../anatomy/hairlineRegions'
 import { LIP_LIFT_REGIONS } from '../anatomy/lipRegions'
 import { BUCCAL_REGIONS, type FaceRegion, type RegionSide } from '../anatomy/regions'
+import type { LipMorphParams } from '../lipaugmentation/lipPresets'
+import { NEUTRAL_LIP_PARAMS } from '../lipaugmentation/lipPresets'
+import { lipMorphToDeform } from '../lipaugmentation/lipMorphToDeform'
 import { MAX_EXTRACTABLE_CC } from '../anatomy/buccalFatData'
 import {
   applyRadialDeformation,
@@ -140,6 +143,7 @@ export interface ProcedureParams {
   radius: number
   liftPercent: Record<string, number>
   lipRadius: number
+  lipMorphParams: LipMorphParams
   dimplePositions: Partial<Record<RegionSide, Vec3>>
   dimpleDepth: Record<string, number>
   dimpleRadius: number
@@ -242,18 +246,8 @@ export function getDeformationZones(
       })
     }
   } else if (selectedProcedure === 'lip-lift') {
-    for (const { region, anchors } of regionAnchorGroups) {
-      const pct = liftPercent[region.id] ?? 0
-      if (pct === 0) continue
-      zones.push({
-        points: anchors,
-        magnitude: (pct / 100) * LIP_MAX_MAGNITUDE * scaleFactor,
-        radius: lipRadius * scaleFactor,
-        direction: LIP_DIRECTION,
-        isPath: region.id === 'lip-direct',
-        shadowStrength: 0,
-      })
-    }
+    const lipZones = lipMorphToDeform(params.lipMorphParams, vertices, scaleFactor)
+    zones.push(...lipZones)
   } else if (selectedProcedure === 'dimpleplasty') {
     for (const side of SIDES) {
       const pos = dimplePositions[side]
