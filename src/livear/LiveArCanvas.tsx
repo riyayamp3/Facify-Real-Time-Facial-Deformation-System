@@ -107,8 +107,20 @@ function LiveArScene({
     // position every frame from its anchored landmark instead.
     const anchors = dimpleAnchorsRef.current
     const liveDimplePositions = {
-      right: anchors.right ? resolveAnchoredPoint(anchors.right, metric, liveInterocular) : undefined,
-      left: anchors.left ? resolveAnchoredPoint(anchors.left, metric, liveInterocular) : undefined,
+      right: anchors.right
+        ? (() => {
+            const point = resolveAnchoredPoint(anchors.right, metric, liveInterocular)
+            const offset = paramsRef.current.dimpleConfiguration.right
+            return { ...point, x: point.x + (offset.positionX / 100) * liveInterocular, y: point.y + (offset.positionY / 100) * liveInterocular }
+          })()
+        : undefined,
+      left: anchors.left
+        ? (() => {
+            const point = resolveAnchoredPoint(anchors.left, metric, liveInterocular)
+            const offset = paramsRef.current.dimpleConfiguration.left
+            return { ...point, x: point.x + (offset.positionX / 100) * liveInterocular, y: point.y + (offset.positionY / 100) * liveInterocular }
+          })()
+        : undefined,
     }
 
     // A real surgical dimple only shows when the buccinator contracts
@@ -116,9 +128,17 @@ function LiveArScene({
     // accurate than that. The depth slider sets the target at a full
     // smile; live intensity scales how much of it actually shows right now.
     const smileIntensity = smileTrackerRef.current.next(metric)
-    const liveDimpleDepth = Object.fromEntries(
-      Object.entries(paramsRef.current.dimpleDepth).map(([side, depth]) => [side, depth * smileIntensity]),
-    )
+    const dimpleConfiguration = paramsRef.current.dimpleConfiguration
+    const liveDimpleDepth = {
+      right: dimpleConfiguration.right.enabled
+        ? dimpleConfiguration.right.depth *
+          (1 - dimpleConfiguration.smileResponsiveness / 100 + (dimpleConfiguration.smileResponsiveness / 100) * smileIntensity)
+        : 0,
+      left: dimpleConfiguration.left.enabled
+        ? dimpleConfiguration.left.depth *
+          (1 - dimpleConfiguration.smileResponsiveness / 100 + (dimpleConfiguration.smileResponsiveness / 100) * smileIntensity)
+        : 0,
+    }
 
     const liveParams: ProcedureParams = {
       ...paramsRef.current,

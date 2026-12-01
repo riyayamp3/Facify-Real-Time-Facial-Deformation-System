@@ -5,8 +5,6 @@ import { BUCCAL_REGIONS } from '../anatomy/regions'
 import {
   BROW_MAX_RADIUS,
   BROW_MIN_RADIUS,
-  DIMPLE_MAX_RADIUS,
-  DIMPLE_MIN_RADIUS,
   HAIRLINE_MAX_RADIUS,
   HAIRLINE_MIN_RADIUS,
   MAX_RADIUS,
@@ -17,6 +15,7 @@ import {
 import { PROCEDURES } from './procedures'
 import type { ProcedureControls } from './useProcedureControls'
 import { LipAugmentationPanel } from '../lipaugmentation/LipAugmentationPanel'
+import { DimpleSidebar } from './DimpleSidebar'
 
 export type ViewMode = 'original' | 'simulated' | 'difference'
 
@@ -38,12 +37,6 @@ export function ProcedureSidebar({ controls, viewMode, onViewModeChange, showDra
     radius,
     setRadius,
     liftPercent,
-    dimplePositions,
-    setDimplePositions,
-    dimpleDepth,
-    setDimpleDepth,
-    dimpleRadius,
-    setDimpleRadius,
     browRadius,
     setBrowRadius,
     hairlineRadius,
@@ -163,71 +156,7 @@ export function ProcedureSidebar({ controls, viewMode, onViewModeChange, showDra
       {isLipLift && <LipAugmentationPanel controls={lipAugmentation} />}
 
       {isDimple && (
-        <div className="mt-4 flex flex-col gap-4 border-t border-workstation-border px-4 pt-4">
-          <p className="text-[11px] leading-relaxed text-workstation-muted">
-            Starts at the Khoo Boo-Chai point (the traditional reference: outer eye corner ∩ mouth
-            corner) — click anywhere on a cheek to move it for your face shape. Real dimples only show
-            when the buccinator contracts during a smile — surgeons verify the result both at rest and
-            smiling for exactly that reason, so the depth below is the target at a full smile
-            {!showDragHints ? ' — the live effect scales down at rest and back up as you smile' : ''}.
-            No clinical depth reference was given, so this is a 0–100% preview, not a calibrated
-            measurement.
-          </p>
-
-          {SIDES.map((side) => {
-            const placed = dimplePositions[side]
-            return (
-              <div key={side} className="flex flex-col gap-1.5">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-[11px] tracking-widest text-workstation-muted">
-                    {side.toUpperCase()} CHEEK
-                  </span>
-                  {placed ? (
-                    <button
-                      onClick={() =>
-                        setDimplePositions((prev) => {
-                          const next = { ...prev }
-                          delete next[side]
-                          return next
-                        })
-                      }
-                      className="text-[10px] text-workstation-muted hover:text-workstation-text"
-                    >
-                      Clear
-                    </button>
-                  ) : (
-                    <span className="text-[10px] text-workstation-muted/60">Not placed</span>
-                  )}
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  disabled={!placed}
-                  value={dimpleDepth[side] ?? 0}
-                  onChange={(e) => setDimpleDepth((prev) => ({ ...prev, [side]: Number(e.target.value) }))}
-                  className="accent-workstation-accent disabled:opacity-30"
-                />
-              </div>
-            )
-          })}
-
-          <div className="flex flex-col gap-2">
-            <span className="text-[11px] tracking-[0.15em] text-workstation-muted">AREA</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(((dimpleRadius - DIMPLE_MIN_RADIUS) / (DIMPLE_MAX_RADIUS - DIMPLE_MIN_RADIUS)) * 100)}
-              onChange={(e) =>
-                setDimpleRadius(
-                  DIMPLE_MIN_RADIUS + (Number(e.target.value) / 100) * (DIMPLE_MAX_RADIUS - DIMPLE_MIN_RADIUS),
-                )
-              }
-              className="accent-workstation-accent"
-            />
-          </div>
-        </div>
+        <DimpleSidebar controls={controls} />
       )}
 
       {isBrow && (

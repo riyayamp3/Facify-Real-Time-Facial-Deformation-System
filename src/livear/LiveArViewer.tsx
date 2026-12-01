@@ -10,6 +10,7 @@ import type { RegionSide } from '../anatomy/regions'
 import { anchorPointToNearestLandmark, type FaceAnchoredPoint } from './faceAnchoredPoint'
 import { LiveArCanvas } from './LiveArCanvas'
 import { computeContainRect, viewportToVideoNorm } from './viewportMapping'
+import { getKbcPoint } from '../anatomy/regions'
 
 const FACE_MESH_VERTEX_COUNT = 468
 
@@ -28,6 +29,8 @@ export function LiveArViewer({ onBack }: LiveArViewerProps) {
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
   const [frameSize, setFrameSize] = useState({ width: 0, height: 0 })
   const [faceDetected, setFaceDetected] = useState(false)
+
+  const ready = cameraStatus === 'ready' && trackerReady && frameSize.width > 0
 
   useEffect(() => {
     const el = containerRef.current
@@ -69,7 +72,19 @@ export function LiveArViewer({ onBack }: LiveArViewerProps) {
     }
   }, [dimplePositions])
 
-  const ready = cameraStatus === 'ready' && trackerReady && frameSize.width > 0
+  useEffect(() => {
+    if (!isDimple || !ready) return
+    const landmarks = latestRef.current.landmarks
+    if (!landmarks) return
+    const metricLandmarks = imageLandmarksToMetric(landmarks.slice(0, FACE_MESH_VERTEX_COUNT), frameSize)
+    const scale = distance(metricLandmarks[EYE_OUTER_CORNER_RIGHT], metricLandmarks[EYE_OUTER_CORNER_LEFT])
+    for (const side of ['right', 'left'] as const) {
+      if (dimpleAnchorsRef.current[side]) continue
+      const point = getKbcPoint(metricLandmarks, side)
+      dimpleAnchorsRef.current[side] = anchorPointToNearestLandmark(point, metricLandmarks, scale)
+      setDimplePositions((prev) => ({ ...prev, [side]: point }))
+    }
+  }, [isDimple, ready, frameSize, setDimplePositions])
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDimple || !ready) return
