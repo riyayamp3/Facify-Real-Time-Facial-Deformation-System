@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { getKbcPoint, type RegionSide } from '../anatomy/regions'
 import type { Vec3 } from '../types/face'
 import { useLipAugmentation } from '../lipaugmentation/useLipAugmentation'
-import { NEUTRAL_LIP_PARAMS } from '../lipaugmentation/lipPresets'
 import {
   BROW_DEFAULT_RADIUS,
   DEFAULT_RADIUS,
@@ -16,6 +15,7 @@ import {
   type ProcedureParams,
 } from './deformFace'
 import { BUCCAL_REGIONS } from '../anatomy/regions'
+import { useDimpleCustomization } from './dimpleCustomization'
 
 /**
  * All procedure slider/state — shared by the 3D Playground (static scanned
@@ -39,6 +39,11 @@ export function useProcedureControls(baseVertices: Vec3[]) {
   )
   const [dimpleDepth, setDimpleDepth] = useState<Record<string, number>>({})
   const [dimpleRadius, setDimpleRadius] = useState(DIMPLE_DEFAULT_RADIUS)
+  const dimpleCustomization = useDimpleCustomization()
+  const dimpleConfiguration = dimpleCustomization.configuration
+  const dimpleIntensity = dimpleConfiguration.intensity / 100
+  const dimpleShape = dimpleConfiguration.shape
+  const dimpleDefinition = dimpleConfiguration.definition
   const [browRadius, setBrowRadius] = useState(BROW_DEFAULT_RADIUS)
   const [hairlineRadius, setHairlineRadius] = useState(HAIRLINE_DEFAULT_RADIUS)
 
@@ -88,6 +93,10 @@ export function useProcedureControls(baseVertices: Vec3[]) {
     dimplePositions,
     dimpleDepth,
     dimpleRadius,
+    dimpleIntensity,
+    dimpleShape,
+    dimpleDefinition,
+    dimpleConfiguration,
     browRadius,
     hairlineRadius,
   }
@@ -111,6 +120,7 @@ export function useProcedureControls(baseVertices: Vec3[]) {
     setDimpleDepth,
     dimpleRadius,
     setDimpleRadius,
+    dimpleCustomization,
     browRadius,
     setBrowRadius,
     hairlineRadius,

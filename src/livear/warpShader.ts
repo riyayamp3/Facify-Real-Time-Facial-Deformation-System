@@ -59,6 +59,8 @@ uniform vec2 uDirection[${MAX_ZONES}];
 uniform float uMagnitude[${MAX_ZONES}];
 uniform float uRadius[${MAX_ZONES}];
 uniform float uShadowStrength[${MAX_ZONES}];
+uniform float uDimpleDefinition[${MAX_ZONES}];
+uniform float uDimpleShape[${MAX_ZONES}];
 uniform vec2 uPoints[${MAX_ZONES * MAX_POINTS}];
 // Per-point magnitude override (see DeformationZone.pointMagnitudes) — for
 // most zones this is just uMagnitude[zi] repeated, but brow lift's merged
@@ -126,7 +128,11 @@ vec3 computeDisplacementAndShadow(vec2 p) {
       float maxWeight = 0.0;
       for (int pi = 0; pi < ${MAX_POINTS}; pi++) {
         if (pi >= count) break;
-        float d = distance(p, uPoints[zi * ${MAX_POINTS} + pi]);
+        vec2 delta = p - uPoints[zi * ${MAX_POINTS} + pi];
+        if (uDimpleShape[zi] > 0.0) {
+          delta.x *= uDimpleShape[zi] == 1.0 ? 0.72 : 1.18;
+        }
+        float d = length(delta);
         maxWeight = max(maxWeight, smoothFalloff(d, uRadius[zi]));
       }
       displacement += uDirection[zi] * uMagnitude[zi] * maxWeight;
@@ -171,6 +177,8 @@ export function createWarpMaterial(map: THREE.Texture): THREE.ShaderMaterial {
       uMagnitude: { value: new Array(MAX_ZONES).fill(0) },
       uRadius: { value: new Array(MAX_ZONES).fill(0.01) },
       uShadowStrength: { value: new Array(MAX_ZONES).fill(0) },
+      uDimpleDefinition: { value: new Array(MAX_ZONES).fill(55) },
+      uDimpleShape: { value: new Array(MAX_ZONES).fill(0) },
       uPoints: { value: points },
       uPointMagnitude: { value: new Array(MAX_ZONES * MAX_POINTS).fill(0) },
       uMetricScale: { value: new THREE.Vector2(1, 1) },
@@ -202,6 +210,8 @@ export function updateWarpUniforms(
   const magnitudeArr = u.uMagnitude.value as number[]
   const radiusArr = u.uRadius.value as number[]
   const shadowStrengthArr = u.uShadowStrength.value as number[]
+  const dimpleDefinitionArr = u.uDimpleDefinition.value as number[]
+  const dimpleShapeArr = u.uDimpleShape.value as number[]
   const pointsArr = u.uPoints.value as THREE.Vector2[]
   const pointMagnitudeArr = u.uPointMagnitude.value as number[]
 
@@ -213,6 +223,8 @@ export function updateWarpUniforms(
     magnitudeArr[zi] = zone.magnitude
     radiusArr[zi] = zone.radius
     shadowStrengthArr[zi] = zone.shadowStrength
+    dimpleDefinitionArr[zi] = zone.dimpleDefinition ?? 55
+    dimpleShapeArr[zi] = zone.dimpleShape === 'oval' ? 1 : zone.dimpleShape === 'soft' ? 2 : 0
     const dirLen = Math.hypot(zone.direction.x, zone.direction.y) || 1
     directionArr[zi].set(zone.direction.x / dirLen, zone.direction.y / dirLen)
     for (let pi = 0; pi < count; pi++) {

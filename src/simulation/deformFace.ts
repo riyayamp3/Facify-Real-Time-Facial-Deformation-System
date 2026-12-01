@@ -3,9 +3,10 @@ import { HAIRLINE_REGIONS } from '../anatomy/hairlineRegions'
 import { LIP_LIFT_REGIONS } from '../anatomy/lipRegions'
 import { BUCCAL_REGIONS, type FaceRegion, type RegionSide } from '../anatomy/regions'
 import type { LipMorphParams } from '../lipaugmentation/lipPresets'
-import { NEUTRAL_LIP_PARAMS } from '../lipaugmentation/lipPresets'
 import { lipMorphToDeform } from '../lipaugmentation/lipMorphToDeform'
 import { MAX_EXTRACTABLE_CC } from '../anatomy/buccalFatData'
+import { EYE_OUTER_CORNER_LEFT, EYE_OUTER_CORNER_RIGHT } from '../anatomy/landmarkGroups'
+import type { DimpleConfiguration } from './dimplePresets'
 import {
   applyRadialDeformation,
   applyRadialDeformationMulti,
@@ -147,6 +148,10 @@ export interface ProcedureParams {
   dimplePositions: Partial<Record<RegionSide, Vec3>>
   dimpleDepth: Record<string, number>
   dimpleRadius: number
+  dimpleIntensity: number
+  dimpleShape: 'round' | 'oval' | 'soft'
+  dimpleDefinition: number
+  dimpleConfiguration: DimpleConfiguration
   browRadius: number
   hairlineRadius: number
 }
@@ -197,6 +202,8 @@ export interface DeformationZone {
    * symmetric darken, not a claim of physically correct shading.
    */
   shadowStrength: number
+  dimpleShape?: 'round' | 'oval' | 'soft'
+  dimpleDefinition?: number
 }
 
 /**
@@ -217,10 +224,8 @@ export function getDeformationZones(
     extractedCc,
     radius,
     liftPercent,
-    lipRadius,
     dimplePositions,
     dimpleDepth,
-    dimpleRadius,
     browRadius,
     hairlineRadius,
   } = params
@@ -250,19 +255,36 @@ export function getDeformationZones(
     zones.push(...lipZones)
   } else if (selectedProcedure === 'dimpleplasty') {
     for (const side of SIDES) {
-      const pos = dimplePositions[side]
-      const depth = dimpleDepth[side] ?? 0
-      if (!pos || depth === 0) continue
+      const configuration = params.dimpleConfiguration
+      const sideConfig = configuration?.[side]
+      const basePos = dimplePositions[side]
+      const eyeRight = vertices[EYE_OUTER_CORNER_RIGHT]
+      const eyeLeft = vertices[EYE_OUTER_CORNER_LEFT]
+      const faceScale = Math.hypot(eyeRight.x - eyeLeft.x, eyeRight.y - eyeLeft.y)
+      const pos = basePos
+        ? {
+            ...basePos,
+            x: basePos.x + (sideConfig?.positionX ?? 0) / 100 * faceScale,
+            y: basePos.y + (sideConfig?.positionY ?? 0) / 100 * faceScale,
+          }
+        : undefined
+      const manualDepth = dimpleDepth[side] ?? sideConfig?.depth ?? 0
+      const effectiveDepth = manualDepth * (params.dimpleIntensity)
+      if (!pos || !sideConfig?.enabled || effectiveDepth === 0) continue
+      const presetRadius = DIMPLE_MIN_RADIUS + (sideConfig.size / 100) * (DIMPLE_MAX_RADIUS - DIMPLE_MIN_RADIUS)
+      const radius = presetRadius * (params.dimpleShape === 'oval' ? 1 : 1)
       zones.push({
         points: [pos],
-        magnitude: (depth / 100) * DIMPLE_MAX_MAGNITUDE * scaleFactor,
-        radius: dimpleRadius * scaleFactor,
+        magnitude: (effectiveDepth / 100) * DIMPLE_MAX_MAGNITUDE * scaleFactor,
+        radius: radius * scaleFactor,
         direction: inwardDirection(pos, faceCenter),
         isPath: false,
-        // Same depth ratio as magnitude — in Live AR, depth is already
-        // smile-scaled (0 at rest), so this is what makes the shadow fade
-        // out at rest instead of showing a dark spot with no dimple.
-        shadowStrength: (depth / 100) * DIMPLE_SHADOW_STRENGTH,
+        shadowStrength:
+          (effectiveDepth / 100) *
+          DIMPLE_SHADOW_STRENGTH *
+          (sideConfig.darkness / 100),
+        dimpleShape: params.dimpleShape ?? configuration?.shape,
+        dimpleDefinition: params.dimpleDefinition ?? configuration?.definition,
       })
     }
   } else if (selectedProcedure === 'brow-lift') {
