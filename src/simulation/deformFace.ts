@@ -138,6 +138,42 @@ export function getActiveRegions(selectedProcedure: string): FaceRegion[] {
   }
 }
 
+// ─── Buccal fat fine-tune defaults ───────────────────────────────────────────
+/** Vertical offset applied to every buccal anchor (canonical units).
+ *  +1 → up (toward cheekbone), -1 → down (toward jaw). Range [-1,1], step 0.01.
+ *  Scaled against pocket size so 1.0 = one full DEFAULT_RADIUS upward. */
+export const BUCCAL_OFFSET_Y_DEFAULT = 0
+/** How much the deformation direction rotates toward the face surface normal
+ *  (forward/outward) vs straight inward. Range [-1,1]: -1 = more inward,
+ *  +1 = more superficial/forward. Default 0 = pure inward. */
+export const BUCCAL_DEPTH_BIAS_DEFAULT = 0
+/** Left–right balance: positive shifts both anchors outward (wider pocket),
+ *  negative shifts them inward (tighter, more central). Range [-1,1]. */
+export const BUCCAL_SPREAD_BIAS_DEFAULT = 0
+
+// ─── Brow lift fine-tune defaults ────────────────────────────────────────────
+/** Lateral position shift of the entire brow lift zone per side, as a
+ *  fraction of browRadius. Range [-1,1]: +1 = shift outward, -1 = inward. */
+export const BROW_PEAK_OFFSET_X_DEFAULT = 0
+/** Vertical start of the effect: fraction of browRadius.
+ *  +1 = anchor is higher (effect centre moves up), -1 = lower. */
+export const BROW_PEAK_OFFSET_Y_DEFAULT = 0
+/** Forward tilt of the lift direction (Z component). 0 = use built-in 0.15,
+ *  range [-1,1] maps to [0, 0.5] added to / subtracted from base tilt. */
+export const BROW_TILT_Z_DEFAULT = 0
+
+// ─── Hairline fine-tune defaults ─────────────────────────────────────────────
+/** Scale factor on HAIRLINE_MAX_MAGNITUDE. Range [0.2,2.0], default 1.0.
+ *  Lets the user make the advancement stronger or subtler than the
+ *  preset ceiling without changing the region sliders themselves. */
+export const HAIRLINE_MAG_SCALE_DEFAULT = 1.0
+/** Separate radius multiplier for the temporal points [0.5,1.5].
+ *  Lets temporal fill spread more (wider coverage) or stay tight. */
+export const HAIRLINE_TEMPORAL_RADIUS_SCALE_DEFAULT = 1.0
+/** Downward angle of the advancement direction, range [-1,1].
+ *  +1 tilts more downward (steeper), -1 more horizontal. Default 0. */
+export const HAIRLINE_TILT_Y_DEFAULT = 0
+
 export interface ProcedureParams {
   selectedProcedure: string
   extractedCc: Record<string, number>
@@ -154,6 +190,18 @@ export interface ProcedureParams {
   dimpleConfiguration: DimpleConfiguration
   browRadius: number
   hairlineRadius: number
+  // ── buccal fine-tune ──
+  buccalOffsetY: number
+  buccalDepthBias: number
+  buccalSpreadBias: number
+  // ── brow fine-tune ──
+  browPeakOffsetX: number
+  browPeakOffsetY: number
+  browTiltZ: number
+  // ── hairline fine-tune ──
+  hairlineMagScale: number
+  hairlineTemporalRadiusScale: number
+  hairlineTiltY: number
 }
 
 /**
@@ -228,6 +276,15 @@ export function getDeformationZones(
     dimpleDepth,
     browRadius,
     hairlineRadius,
+    buccalOffsetY,
+    buccalDepthBias,
+    buccalSpreadBias,
+    browPeakOffsetX,
+    browPeakOffsetY,
+    browTiltZ,
+    hairlineMagScale,
+    hairlineTemporalRadiusScale,
+    hairlineTiltY,
   } = params
   const activeRegions = getActiveRegions(selectedProcedure)
   const regionAnchorGroups = activeRegions.map((region) => ({ region, anchors: region.getAnchors(vertices) }))
@@ -237,16 +294,35 @@ export function getDeformationZones(
     for (const { region, anchors } of regionAnchorGroups) {
       const cc = extractedCc[region.id] ?? 0
       if (cc === 0) continue
+      // Apply vertical offset — scaled against the pocket radius so a value
+      // of 1.0 shifts the anchor by one full radius upward, keeping it
+      // proportional at both scan scale and live-AR scale.
+      const offsetY = buccalOffsetY * radius
+      // Apply lateral spread bias — positive pushes the anchor outward
+      // (away from the face centre X), negative pulls it inward.
+      const signX = anchors[0].x >= 0 ? 1 : -1
+      const offsetX = buccalSpreadBias * signX * radius * 0.5
+      const shiftedAnchor: Vec3 = {
+        x: anchors[0].x + offsetX,
+        y: anchors[0].y + offsetY,
+        z: anchors[0].z,
+      }
+      const baseDir = inwardDirection(shiftedAnchor, faceCenter)
+      // Depth bias: blend the inward direction toward the forward +Z axis.
+      // Positive = more superficial/forward, negative = deeper/more inward.
+      const biasedDir: Vec3 = {
+        x: baseDir.x * (1 - Math.abs(buccalDepthBias)),
+        y: baseDir.y * (1 - Math.abs(buccalDepthBias)),
+        z: baseDir.z + buccalDepthBias * 0.6,
+      }
+      const len = Math.hypot(biasedDir.x, biasedDir.y, biasedDir.z) || 1
+      const finalDir: Vec3 = { x: biasedDir.x / len, y: biasedDir.y / len, z: biasedDir.z / len }
       zones.push({
-        points: anchors,
+        points: [shiftedAnchor],
         magnitude: ccToMeshMagnitude(cc) * scaleFactor,
         radius: radius * scaleFactor,
-        direction: inwardDirection(anchors[0], faceCenter),
+        direction: finalDir,
         isPath: false,
-        // Scaled by the same cc ratio as magnitude — a shadow at full
-        // strength regardless of how much fat is actually removed would
-        // show a dark patch even at cc=0 (caught on a real camera: a dot
-        // appeared on an unmodified cheek because this was a flat constant).
         shadowStrength: BUCCAL_SHADOW_STRENGTH * (cc / MAX_EXTRACTABLE_CC),
       })
     }
@@ -288,12 +364,7 @@ export function getDeformationZones(
       })
     }
   } else if (selectedProcedure === 'brow-lift') {
-    // Lateral and Medial, concatenated into one ordered path per side (see
-    // browRegions.ts / landmarkGroups.ts for why this is a path over
-    // upper-row-only points, not discrete per-point falloff over the full
-    // ribbon) — each point keeps its own magnitude, interpolated along the
-    // path by applyRadialDeformationPathWeighted, so the lift is one
-    // continuous ridge instead of two separately-sourced bumps.
+    // Lateral and Medial concatenated into one ordered path per side.
     for (const side of SIDES) {
       const lateral = regionAnchorGroups.find((g) => g.region.id === `brow-lateral-${side}`)
       const medial = regionAnchorGroups.find((g) => g.region.id === `brow-medial-${side}`)
@@ -301,20 +372,35 @@ export function getDeformationZones(
       const medialPct = liftPercent[`brow-medial-${side}`] ?? 0
       if (lateralPct === 0 && medialPct === 0) continue
 
+      // Apply peak offset — shift all anchor points by the offset fractions
+      // of browRadius so the user can nudge where the effect peaks.
+      const signX = side === 'right' ? -1 : 1  // right brow anchors have negative X
+      const offsetX = browPeakOffsetX * signX * browRadius
+      const offsetY = browPeakOffsetY * browRadius
+      const shift = (pts: Vec3[]): Vec3[] =>
+        pts.map((p) => ({ x: p.x + offsetX, y: p.y + offsetY, z: p.z }))
+
       const lateralMagnitude = (lateralPct / 100) * BROW_MAX_MAGNITUDE * scaleFactor
       const medialMagnitude = (medialPct / 100) * BROW_MAX_MAGNITUDE * scaleFactor
-      const points = [...(lateral?.anchors ?? []), ...(medial?.anchors ?? [])]
+      const rawPoints = [...(lateral?.anchors ?? []), ...(medial?.anchors ?? [])]
+      const points = shift(rawPoints)
       const pointMagnitudes = [
         ...(lateral?.anchors.map(() => lateralMagnitude) ?? []),
         ...(medial?.anchors.map(() => medialMagnitude) ?? []),
       ]
+
+      // Tilt Z: browTiltZ in [-1,1] shifts the forward component from
+      // 0.0 to 0.5 (0 = base tilt 0.15, +1 = max forward 0.5, -1 ≈ 0).
+      const baseZ = BROW_DIRECTION.z  // 0.15
+      const tiltedZ = clamp(baseZ + browTiltZ * 0.35, 0, 0.5)
+      const liftDir: Vec3 = { x: BROW_DIRECTION.x, y: BROW_DIRECTION.y, z: tiltedZ }
 
       zones.push({
         points,
         pointMagnitudes,
         magnitude: Math.max(lateralMagnitude, medialMagnitude),
         radius: browRadius * scaleFactor,
-        direction: BROW_DIRECTION,
+        direction: liftDir,
         isPath: true,
         shadowStrength: 0,
       })
@@ -323,11 +409,23 @@ export function getDeformationZones(
     for (const { region, anchors } of regionAnchorGroups) {
       const pct = liftPercent[region.id] ?? 0
       if (pct === 0) continue
+      const isTemporal = region.id.includes('temporal')
+      // Temporal points use their own radius multiplier so the user can
+      // spread a wider soft fill without also widening the central band.
+      const effectiveRadius = isTemporal
+        ? hairlineRadius * hairlineTemporalRadiusScale * scaleFactor
+        : hairlineRadius * scaleFactor
+      // hairlineTiltY in [-1,1] adjusts the downward angle of advancement:
+      // +1 = more vertical (steeper downward push), -1 = more horizontal.
+      // Base direction is { y: -1, z: 0.15 }; tilt shifts the y/z ratio.
+      const baseY = HAIRLINE_DIRECTION.y   // -1
+      const tiltedY = clamp(baseY - hairlineTiltY * 0.4, -1.4, -0.6)
+      const advanceDir: Vec3 = { x: HAIRLINE_DIRECTION.x, y: tiltedY, z: HAIRLINE_DIRECTION.z }
       zones.push({
         points: anchors,
-        magnitude: (pct / 100) * HAIRLINE_MAX_MAGNITUDE * scaleFactor,
-        radius: hairlineRadius * scaleFactor,
-        direction: HAIRLINE_DIRECTION,
+        magnitude: (pct / 100) * HAIRLINE_MAX_MAGNITUDE * hairlineMagScale * scaleFactor,
+        radius: effectiveRadius,
+        direction: advanceDir,
         isPath: false,
         shadowStrength: 0,
       })
