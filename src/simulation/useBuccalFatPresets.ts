@@ -31,7 +31,10 @@ function blendParams(preset: BuccalFatParams, intensity: number): BuccalFatParam
 export function useBuccalFatPresets() {
   const [params, setParams] = useState<BuccalFatParams>(NEUTRAL_BUCCAL_PARAMS)
   const [activePresetId, setActivePresetId] = useState<string | null>(null)
-  const [intensity, setIntensityState] = useState(100)
+  // Default 50 — preset cc values are already low, applying them at 100%
+  // looks overcorrected. 50% gives a natural starting point; the user
+  // can push the slider higher if they want more visible contouring.
+  const [intensity, setIntensityState] = useState(50)
   const [customPresets, setCustomPresets] = useState<CustomBuccalFatPreset[]>(() =>
     loadCustomBuccalPresets(),
   )
@@ -67,7 +70,7 @@ export function useBuccalFatPresets() {
 
   function reset(): void {
     setParams(NEUTRAL_BUCCAL_PARAMS)
-    setIntensityState(100)
+    setIntensityState(50)
     setActivePresetId(null)
   }
 

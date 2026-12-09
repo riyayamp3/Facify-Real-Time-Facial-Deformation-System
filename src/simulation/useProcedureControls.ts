@@ -202,17 +202,17 @@ export function useProcedureControls(baseVertices: Vec3[]) {
    * and the extractedCc record that deformFace reads from.  Caps values to
    * the per-side 50% rule so no preset can exceed the clinical ceiling.
    */
-  const selectBuccalPreset = (presetId: string) => {
+  const selectBuccalPreset = (presetId: string, intensityOverride?: number) => {
     buccalFatPresets.selectPreset(presetId)
-    // After selectPreset the hook's params are updated — read them from
-    // allPresets to build the extractedCc record.
     const preset = buccalFatPresets.allPresets.find((p) => p.id === presetId)
     if (!preset) return
     const p = preset.params
-    // Apply intensity scaling the same way the hook does internally.
-    const t = Math.max(0, Math.min(100, buccalFatPresets.intensity)) / 100
+    // Use the explicitly passed intensity when called from the intensity
+    // slider's onChange — React batches state updates so buccalFatPresets
+    // .intensity would still be the old value at that point.
+    const effectiveIntensity = intensityOverride ?? buccalFatPresets.intensity
+    const t = Math.max(0, Math.min(100, effectiveIntensity)) / 100
     const scale = (v: number) => Math.min(clamp(v * t, 0, UI_MAX_CC), UI_MAX_CC)
-    // Clamp per-side total to UI_MAX_CC.
     const capSide = (main: number, ext: number) => {
       const total = main + ext
       if (total <= UI_MAX_CC) return { main, ext }

@@ -203,11 +203,10 @@ export function ProcedureSidebar({ controls, viewMode, onViewModeChange, showDra
               step={1}
               value={buccalFatPresets.intensity}
               onChange={(e) => {
-                buccalFatPresets.setIntensity(Number(e.target.value))
-                // Re-apply the active preset at the new intensity to keep
-                // extractedCc in sync.
+                const v = Number(e.target.value)
+                buccalFatPresets.setIntensity(v)
                 if (buccalFatPresets.activePresetId) {
-                  selectBuccalPreset(buccalFatPresets.activePresetId)
+                  selectBuccalPreset(buccalFatPresets.activePresetId, v)
                 }
               }}
               className="accent-workstation-accent"
