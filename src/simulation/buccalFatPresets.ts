@@ -9,9 +9,11 @@
  *   buccal-main-right   / buccal-main-left
  *   buccal-extension-right / buccal-extension-left
  *
- * Volume ranges are grounded in the buccalFatData constants:
- *   Full pad ≈ 9.3 cc, typical removal 2.6–4.5 cc, hard cap ≈ 4.6 cc per side.
- *   Conservative presets stay at 2–3 cc; moderate 3–4 cc; aggressive 4–4.5 cc.
+ * Volume ranges are intentionally conservative — the mesh deformation is
+ * quite sensitive to cc values, so even 0.5–1.0 cc reads clearly on screen.
+ * Full pad ≈ 9.3 cc, typical surgical removal 2.6–4.5 cc, hard cap ≈ 4.6 cc.
+ * Presets stay well under the clinical ceiling so the default appearance
+ * is a believable subtle change, not an overcorrected hollow.
  */
 
 export interface BuccalFatParams {
@@ -76,89 +78,89 @@ export const BUCCAL_FAT_PRESETS: BuccalFatPreset[] = [
   sym(
     'feather',
     'Feather Touch',
-    'Minimal extraction — softens fullness without visible contouring. Good for patients who want a subtle refresh.',
-    1.2,
-    0.6,
+    'Barely-there softening — takes the edge off fullness without any visible contouring.',
+    0.3,
+    0.1,
   ),
   sym(
     'natural-slim',
     'Natural Slim',
-    'Light bilateral reduction giving a naturally slimmer midface with no hollowing at rest.',
-    1.8,
-    0.8,
+    'Very light bilateral reduction — a naturally slimmer midface that reads as "just your face" rather than a procedure.',
+    0.5,
+    0.2,
   ),
   sym(
     'classic',
     'Classic Reduction',
-    'Standard bilateral removal in the typical surgical range (2.6–4.5 cc). The most common outcome reference.',
-    2.4,
-    1.0,
+    'Moderate bilateral removal, the most common consultation starting point. Visible definition without hollowing.',
+    0.8,
+    0.3,
   ),
   sym(
     'sculpted',
     'Sculpted Cheeks',
-    'Moderate extraction emphasising the main body — creates visible midface definition while preserving extension fullness.',
-    3.0,
-    0.8,
+    'Main-body emphasis for visible midface definition while keeping the extension largely intact.',
+    1.0,
+    0.2,
   ),
   sym(
     'contoured',
     'Contoured',
-    'Even extraction across main body and extension for a smooth, uniform hollowing without a sharp boundary.',
-    2.5,
-    1.5,
+    'Even extraction across main body and extension for a smooth, uniform softening without a sharp pocket boundary.',
+    0.8,
+    0.5,
   ),
   sym(
     'high-cheekbone',
     'High-Cheekbone Look',
-    'Heavier main body removal to accentuate the zygomatic arch and push visual weight upward.',
-    3.5,
-    0.6,
+    'Heavier main body removal to accentuate the zygomatic arch. Still conservative — avoids the gaunt look.',
+    1.2,
+    0.2,
   ),
   sym(
     'full-reduction',
     'Full Reduction',
-    'Near-ceiling bilateral removal — maximum safe contouring within the 50% rule. Visible hollowing at rest.',
-    3.8,
-    0.7,
+    'The strongest preset — clearly visible contouring. Use as the upper bound when exploring the effect.',
+    1.5,
+    0.3,
   ),
   {
     id: 'anterior-focus',
     label: 'Anterior Focus',
     description:
-      'Removes mainly from the front (main body) with minimal posterior touch — targets nasolabial fullness without altering posterior cheek width.',
+      'Removes mainly from the front (main body) — targets nasolabial fullness without widening the posterior cheek.',
     isBuiltIn: true,
     params: {
-      'buccal-main-right': 3.2,
-      'buccal-extension-right': 0.3,
-      'buccal-main-left': 3.2,
-      'buccal-extension-left': 0.3,
+      'buccal-main-right': 1.0,
+      'buccal-extension-right': 0.1,
+      'buccal-main-left': 1.0,
+      'buccal-extension-left': 0.1,
     },
   },
   {
     id: 'posterior-focus',
     label: 'Posterior Focus',
     description:
-      'Targets the buccal extension more than the main body — narrows the lateral cheek and reduces face width without affecting the central midface.',
+      'Targets the buccal extension — narrows lateral face width without affecting the central midface.',
     isBuiltIn: true,
     params: {
-      'buccal-main-right': 1.0,
-      'buccal-extension-right': 2.4,
-      'buccal-main-left': 1.0,
-      'buccal-extension-left': 2.4,
+      'buccal-main-right': 0.3,
+      'buccal-extension-right': 0.8,
+      'buccal-main-left': 0.3,
+      'buccal-extension-left': 0.8,
     },
   },
   {
     id: 'asymmetric-correction',
     label: 'Asymmetric Correction',
     description:
-      'Slightly more removal on the right to demonstrate how surgeons balance contour asymmetry. Adjust per individual anatomy.',
+      'Slightly more removal on the right — demonstrates how surgeons balance contour asymmetry. Adjust per individual anatomy.',
     isBuiltIn: true,
     params: {
-      'buccal-main-right': 2.8,
-      'buccal-extension-right': 1.2,
-      'buccal-main-left': 2.2,
-      'buccal-extension-left': 0.8,
+      'buccal-main-right': 0.9,
+      'buccal-extension-right': 0.3,
+      'buccal-main-left': 0.6,
+      'buccal-extension-left': 0.2,
     },
   },
 ]
