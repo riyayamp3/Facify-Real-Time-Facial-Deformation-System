@@ -428,8 +428,9 @@ export function ProcedureSidebar({ controls, viewMode, onViewModeChange, showDra
               step={1}
               value={browLiftPresets.intensity}
               onChange={(e) => {
-                browLiftPresets.setIntensity(Number(e.target.value))
-                if (browLiftPresets.activePresetId) selectBrowPreset(browLiftPresets.activePresetId)
+                const v = Number(e.target.value)
+                browLiftPresets.setIntensity(v)
+                if (browLiftPresets.activePresetId) selectBrowPreset(browLiftPresets.activePresetId, v)
               }}
               className="accent-workstation-accent"
             />

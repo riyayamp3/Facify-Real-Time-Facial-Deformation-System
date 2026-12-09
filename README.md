@@ -93,18 +93,20 @@ Lateral and Medial arcs are concatenated into one continuous path per side with 
 
 **Presets** (10 built-in + save your own):
 
-| Preset | Character |
-|---|---|
-| Subtle Refresh | Light bilateral opener |
-| Lateral Open | Outer-third hooding only |
-| Classic Lift | Standard endoscopic result |
-| Arch Definition | Clean natural curve |
-| Full Bilateral | Uniform elevation |
-| Glabellar Soften | Medial-dominant, reduces "elevens" |
-| Youthful Arc | High lateral sweep |
-| Maximal Lift | Near-ceiling for significant ptosis |
-| Right-Side Correction | Asymmetry demonstration |
-| Left-Side Correction | Mirror of above |
+Each built-in preset carries its own recommended intensity — selecting a preset automatically snaps the intensity slider to that value. Heavier presets use a lower intensity so the result always looks natural; the user can still drag the slider freely after selecting.
+
+| Preset | Default Intensity | Character |
+|---|---|---|
+| Subtle Refresh | 80% | Light bilateral opener |
+| Lateral Open | 70% | Outer-third hooding only |
+| Classic Lift | 65% | Standard endoscopic result |
+| Glabellar Soften | 65% | Medial-dominant, reduces "elevens" |
+| Arch Definition | 60% | Clean natural curve |
+| Full Bilateral | 55% | Uniform elevation |
+| Youthful Arc | 55% | High lateral sweep |
+| Right-Side Correction | 65% | Asymmetry demonstration |
+| Left-Side Correction | 65% | Mirror of above |
+| Maximal Lift | 40% | Near-ceiling for significant ptosis |
 
 **Fine-tune controls:**
 - **Peak Offset X** — shifts the lift zone laterally along the brow

@@ -37,8 +37,10 @@ export function useBrowLiftPresets() {
   function selectPreset(id: string): void {
     const preset = allPresets.find((p) => p.id === id)
     if (!preset) return
+    const targetIntensity = 'defaultIntensity' in preset ? preset.defaultIntensity : intensity
+    setIntensityState(targetIntensity)
     setActivePresetId(id)
-    setParams(blendParams(preset.params, intensity))
+    setParams(blendParams(preset.params, targetIntensity))
   }
 
   function setIntensity(value: number): void {

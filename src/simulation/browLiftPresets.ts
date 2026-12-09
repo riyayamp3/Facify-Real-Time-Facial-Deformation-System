@@ -33,6 +33,9 @@ export interface BrowLiftPreset {
   label: string
   description: string
   params: BrowLiftParams
+  /** Intensity (0–100) the slider snaps to when this preset is selected.
+   *  Heavier presets use a lower value so the on-screen result stays natural. */
+  defaultIntensity: number
   isBuiltIn: true
 }
 
@@ -53,11 +56,13 @@ function sym(
   description: string,
   lateral: number,
   medial: number,
+  defaultIntensity: number,
 ): BrowLiftPreset {
   return {
     id,
     label,
     description,
+    defaultIntensity,
     isBuiltIn: true,
     params: {
       'brow-lateral-right': lateral,
@@ -73,63 +78,56 @@ export const BROW_LIFT_PRESETS: BrowLiftPreset[] = [
     'subtle-refresh',
     'Subtle Refresh',
     'Light bilateral lift — opens the eye area without an obvious "done" appearance. Good first consultation starting point.',
-    25,
-    10,
+    25, 10, 80,
   ),
   sym(
     'lateral-open',
     'Lateral Open',
     'Targets lateral hooding only. Lifts the outer third of the brow to reduce lid heaviness, leaving the inner arch unchanged.',
-    50,
-    0,
+    50, 0, 70,
   ),
   sym(
     'classic-lift',
     'Classic Lift',
     'Standard endoscopic result — moderate lateral elevation with light medial support. The most common aesthetic outcome.',
-    55,
-    25,
+    55, 25, 65,
   ),
   sym(
     'arch-definition',
     'Arch Definition',
     'Emphasises the natural arch by lifting lateral more than medial, creating a clean curve without over-raising the inner brow.',
-    65,
-    20,
+    65, 20, 60,
   ),
   sym(
     'full-bilateral',
     'Full Bilateral',
     'Even elevation across the full brow — appropriate for significant ptosis or a uniformly flat brow profile.',
-    70,
-    65,
+    70, 65, 55,
   ),
   sym(
     'glabellar-soften',
     'Glabellar Soften',
     'Medial-dominant lift to reduce furrowing and "elevens" between the brows while keeping the outer arch natural.',
-    20,
-    60,
+    20, 60, 65,
   ),
   sym(
     'youthful-arc',
     'Youthful Arc',
     'High lateral, low medial — recreates the gently upswept brow shape associated with a younger appearance.',
-    75,
-    15,
+    75, 15, 55,
   ),
   sym(
     'maximal-lift',
     'Maximal Lift',
     'Near-ceiling bilateral elevation. For significant hooding or brow ptosis; discuss realistic expectations carefully.',
-    85,
-    75,
+    85, 75, 40,
   ),
   {
     id: 'right-correction',
     label: 'Right-Side Correction',
     description:
       'More lift on the right to illustrate asymmetry correction. Adjust per individual anatomy — surgeons match the dominant side.',
+    defaultIntensity: 65,
     isBuiltIn: true,
     params: {
       'brow-lateral-right': 65,
@@ -143,6 +141,7 @@ export const BROW_LIFT_PRESETS: BrowLiftPreset[] = [
     label: 'Left-Side Correction',
     description:
       'More lift on the left to illustrate asymmetry correction. Mirror of Right-Side Correction.',
+    defaultIntensity: 65,
     isBuiltIn: true,
     params: {
       'brow-lateral-right': 40,

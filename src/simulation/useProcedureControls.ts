@@ -134,11 +134,14 @@ export function useProcedureControls(baseVertices: Vec3[]) {
   /**
    * Apply a brow lift preset — syncs both the preset hook and liftPercent.
    */
-  const selectBrowPreset = (presetId: string) => {
+  const selectBrowPreset = (presetId: string, intensityOverride?: number) => {
     browLiftPresets.selectPreset(presetId)
     const preset = browLiftPresets.allPresets.find((p) => p.id === presetId)
     if (!preset) return
-    const t = Math.max(0, Math.min(100, browLiftPresets.intensity)) / 100
+    const effectiveIntensity =
+      intensityOverride ??
+      ('defaultIntensity' in preset ? preset.defaultIntensity : browLiftPresets.intensity)
+    const t = Math.max(0, Math.min(100, effectiveIntensity)) / 100
     const scale = (v: number) => clamp(v * t, 0, 100)
     const p = preset.params
     setLiftPercent((prev) => ({
