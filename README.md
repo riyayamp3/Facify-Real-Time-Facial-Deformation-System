@@ -26,18 +26,20 @@ Volume-based controls calibrated against real pad anatomy (`src/anatomy/buccalFa
 
 **Presets** (10 built-in + save your own):
 
-| Preset | Character |
-|---|---|
-| Feather Touch | Minimal softening, barely visible |
-| Natural Slim | Light bilateral reduction |
-| Classic Reduction | Standard surgical range (2.6–4.5 cc) |
-| Sculpted Cheeks | Main body emphasis, visible midface definition |
-| Contoured | Even front-to-back hollow |
-| High-Cheekbone Look | Heavy main body, accentuates zygomatic arch |
-| Full Reduction | Near clinical ceiling |
-| Anterior Focus | Nasolabial fullness only, posterior unchanged |
-| Posterior Focus | Lateral width reduction, central midface unchanged |
-| Asymmetric Correction | Demonstrates per-side balancing |
+Each built-in preset carries its own recommended intensity — selecting a preset automatically snaps the intensity slider to that value so the result always looks natural on screen. Stronger presets use a lower intensity to compensate for their higher cc values; the user can still drag the slider freely after selecting.
+
+| Preset | Default Intensity | Character |
+|---|---|---|
+| Feather Touch | 50% | Barely-there softening |
+| Natural Slim | 48% | Light bilateral reduction |
+| Classic Reduction | 42% | Standard consultation starting point |
+| Sculpted Cheeks | 38% | Main body emphasis, visible midface definition |
+| Contoured | 40% | Even front-to-back hollow |
+| High-Cheekbone Look | 32% | Heavier main body, accentuates zygomatic arch |
+| Full Reduction | 25% | Strongest preset — upper bound for exploring the effect |
+| Anterior Focus | 38% | Nasolabial fullness only, posterior unchanged |
+| Posterior Focus | 42% | Lateral width reduction, central midface unchanged |
+| Asymmetric Correction | 40% | Demonstrates per-side balancing |
 
 **Fine-tune controls:**
 - **Pocket Height** — shifts the removal zone up toward the cheekbone or down toward the jaw
