@@ -45,8 +45,12 @@ export function useBuccalFatPresets() {
   function selectPreset(id: string): void {
     const preset = allPresets.find((p) => p.id === id)
     if (!preset) return
+    // Snap intensity to the preset's recommended value (built-in) or keep
+    // the current value (custom presets have no defaultIntensity).
+    const targetIntensity = 'defaultIntensity' in preset ? preset.defaultIntensity : intensity
+    setIntensityState(targetIntensity)
     setActivePresetId(id)
-    setParams(blendParams(preset.params, intensity))
+    setParams(blendParams(preset.params, targetIntensity))
   }
 
   function setIntensity(value: number): void {

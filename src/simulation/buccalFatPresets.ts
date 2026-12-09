@@ -39,6 +39,9 @@ export interface BuccalFatPreset {
   label: string
   description: string
   params: BuccalFatParams
+  /** Intensity (0–100) the slider should snap to when this preset is selected.
+   *  Stronger presets use a lower value so the on-screen result stays natural. */
+  defaultIntensity: number
   isBuiltIn: true
 }
 
@@ -59,11 +62,13 @@ function sym(
   description: string,
   mainCc: number,
   extCc: number,
+  defaultIntensity: number,
 ): BuccalFatPreset {
   return {
     id,
     label,
     description,
+    defaultIntensity,
     isBuiltIn: true,
     params: {
       'buccal-main-right': mainCc,
@@ -79,56 +84,50 @@ export const BUCCAL_FAT_PRESETS: BuccalFatPreset[] = [
     'feather',
     'Feather Touch',
     'Barely-there softening — takes the edge off fullness without any visible contouring.',
-    0.3,
-    0.1,
+    0.3, 0.1, 50,
   ),
   sym(
     'natural-slim',
     'Natural Slim',
     'Very light bilateral reduction — a naturally slimmer midface that reads as "just your face" rather than a procedure.',
-    0.5,
-    0.2,
+    0.5, 0.2, 48,
   ),
   sym(
     'classic',
     'Classic Reduction',
     'Moderate bilateral removal, the most common consultation starting point. Visible definition without hollowing.',
-    0.8,
-    0.3,
+    0.8, 0.3, 42,
   ),
   sym(
     'sculpted',
     'Sculpted Cheeks',
     'Main-body emphasis for visible midface definition while keeping the extension largely intact.',
-    1.0,
-    0.2,
+    1.0, 0.2, 38,
   ),
   sym(
     'contoured',
     'Contoured',
     'Even extraction across main body and extension for a smooth, uniform softening without a sharp pocket boundary.',
-    0.8,
-    0.5,
+    0.8, 0.5, 40,
   ),
   sym(
     'high-cheekbone',
     'High-Cheekbone Look',
     'Heavier main body removal to accentuate the zygomatic arch. Still conservative — avoids the gaunt look.',
-    1.2,
-    0.2,
+    1.2, 0.2, 32,
   ),
   sym(
     'full-reduction',
     'Full Reduction',
     'The strongest preset — clearly visible contouring. Use as the upper bound when exploring the effect.',
-    1.5,
-    0.3,
+    1.5, 0.3, 25,
   ),
   {
     id: 'anterior-focus',
     label: 'Anterior Focus',
     description:
       'Removes mainly from the front (main body) — targets nasolabial fullness without widening the posterior cheek.',
+    defaultIntensity: 38,
     isBuiltIn: true,
     params: {
       'buccal-main-right': 1.0,
@@ -142,6 +141,7 @@ export const BUCCAL_FAT_PRESETS: BuccalFatPreset[] = [
     label: 'Posterior Focus',
     description:
       'Targets the buccal extension — narrows lateral face width without affecting the central midface.',
+    defaultIntensity: 42,
     isBuiltIn: true,
     params: {
       'buccal-main-right': 0.3,
@@ -155,6 +155,7 @@ export const BUCCAL_FAT_PRESETS: BuccalFatPreset[] = [
     label: 'Asymmetric Correction',
     description:
       'Slightly more removal on the right — demonstrates how surgeons balance contour asymmetry. Adjust per individual anatomy.',
+    defaultIntensity: 40,
     isBuiltIn: true,
     params: {
       'buccal-main-right': 0.9,

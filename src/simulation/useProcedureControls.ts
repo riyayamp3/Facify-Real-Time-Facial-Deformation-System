@@ -207,10 +207,11 @@ export function useProcedureControls(baseVertices: Vec3[]) {
     const preset = buccalFatPresets.allPresets.find((p) => p.id === presetId)
     if (!preset) return
     const p = preset.params
-    // Use the explicitly passed intensity when called from the intensity
-    // slider's onChange — React batches state updates so buccalFatPresets
-    // .intensity would still be the old value at that point.
-    const effectiveIntensity = intensityOverride ?? buccalFatPresets.intensity
+    // Determine effective intensity: explicit override (from slider drag) >
+    // preset's own defaultIntensity (built-in) > current hook intensity.
+    const effectiveIntensity =
+      intensityOverride ??
+      ('defaultIntensity' in preset ? preset.defaultIntensity : buccalFatPresets.intensity)
     const t = Math.max(0, Math.min(100, effectiveIntensity)) / 100
     const scale = (v: number) => Math.min(clamp(v * t, 0, UI_MAX_CC), UI_MAX_CC)
     const capSide = (main: number, ext: number) => {
